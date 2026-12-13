@@ -106,6 +106,7 @@ write_config_from_wizard() {
     append_mount "${wizard_source_dir_1:-}" "${wizard_target_dir_1:-}" "${wizard_check_file_1:-}"
     append_mount "${wizard_source_dir_2:-}" "${wizard_target_dir_2:-}" "${wizard_check_file_2:-}"
     append_mount "${wizard_source_dir_3:-}" "${wizard_target_dir_3:-}" "${wizard_check_file_3:-}"
+    append_mount "${wizard_source_dir_4:-}" "${wizard_target_dir_4:-}" "${wizard_check_file_4:-}"
     exec 3>&-
     if [ "${MOUNT_COUNT}" -eq 0 ]; then
         rm -f "${temporary_file}"
@@ -118,7 +119,7 @@ write_config_from_wizard() {
 }
 
 apply_wizard_config_if_present() {
-    if [ -n "${wizard_source_dir_1:-}" ] || [ -n "${wizard_source_dir_2:-}" ] || [ -n "${wizard_source_dir_3:-}" ]; then
+    if [ -n "${wizard_source_dir_1:-}" ] || [ -n "${wizard_source_dir_2:-}" ] || [ -n "${wizard_source_dir_3:-}" ] || [ -n "${wizard_source_dir_4:-}" ]; then
         write_config_from_wizard
     elif [ ! -f "${CONFIG_FILE}" ]; then
         mkdir -p "${TRIM_PKGETC}"

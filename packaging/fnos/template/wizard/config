@@ -92,6 +92,33 @@
       },
       {
         "type": "text",
+        "field": "wizard_source_dir_4",
+        "label": "源目录 4（可选）",
+        "initValue": "",
+        "rules": [
+          { "pattern": "^$|^/[^\\\"\\r\\n]+$", "message": "请输入绝对路径" }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_target_dir_4",
+        "label": "目标目录 4（可选）",
+        "initValue": "/vol1/1003/Photos",
+        "rules": [
+          { "pattern": "^/[^\\\"\\r\\n]+$", "message": "请输入绝对路径" }
+        ]
+      },
+      {
+        "type": "text",
+        "field": "wizard_check_file_4",
+        "label": "检查文件 4",
+        "initValue": "remote",
+        "rules": [
+          { "pattern": "^[A-Za-z0-9._-]+$", "message": "只能使用字母、数字、点、下划线和短横线" }
+        ]
+      },
+      {
+        "type": "text",
         "field": "wizard_interval_seconds",
         "label": "检查间隔（秒）",
         "initValue": "30",
