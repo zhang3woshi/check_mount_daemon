@@ -1,0 +1,75 @@
+name: Build fnOS Test Packages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Test
+        run: go test ./...
+
+      - name: Install fnpack
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/fnpack" \
+            https://static2.fnnas.com/fnpack/fnpack-1.2.3-linux-amd64
+          chmod +x "$RUNNER_TEMP/fnpack"
+
+      - name: Build fnOS packages
+        id: build
+        run: |
+          set -euo pipefail
+          version="1.0.7-test.${GITHUB_RUN_NUMBER}"
+          mkdir -p dist/bin
+
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build \
+            -trimpath -ldflags="-s -w" \
+            -o dist/bin/check_mount_daemon-amd64 .
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build \
+            -trimpath -ldflags="-s -w" \
+            -o dist/bin/check_mount_daemon-arm64 .
+
+          go run ./scripts/build_fpk.go \
+            --fnpack "$RUNNER_TEMP/fnpack" \
+            --binary dist/bin/check_mount_daemon-amd64 \
+            --version "$version" \
+            --platform x86 \
+            --stage dist/fpk-x86 \
+            --output "dist/check-mount-daemon_${version}_fnos_x86.fpk"
+
+          go run ./scripts/build_fpk.go \
+            --fnpack "$RUNNER_TEMP/fnpack" \
+            --binary dist/bin/check_mount_daemon-arm64 \
+            --version "$version" \
+            --platform arm \
+            --stage dist/fpk-arm \
+            --output "dist/check-mount-daemon_${version}_fnos_arm.fpk"
+
+          sha256sum dist/*.fpk > dist/checksums.txt
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Upload fnOS packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-mount-daemon-fnos-${{ steps.build.outputs.version }}
+          path: |
+            dist/*.fpk
+            dist/checksums.txt
+          if-no-files-found: error
+          retention-days: 30

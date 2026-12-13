@@ -117,6 +117,8 @@ appcenter-cli manual-install enable
 
 应用设置中的“保存并重启”会执行配置回调，守护进程随后自动恢复运行。
 
+推送到 `main` 后，GitHub Actions 的 `Build fnOS Test Packages` 会构建 x86 和 ARM64 测试包。完成后从对应工作流运行记录的 **Artifacts** 下载；测试版号格式为 `1.0.7-test.<运行序号>`。正式版本仍通过推送 `v*` 标签构建并发布。
+
 ## 本地构建 `.deb`
 
 建议在 Linux 或 WSL 中执行：
