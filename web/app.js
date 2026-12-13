@@ -2,7 +2,7 @@
     const configCard = document.querySelector('#config-card');
     const mountList = document.querySelector('#mount-list');
     const configStatus = document.querySelector('#config-status');
-    const maxMounts = 20;
+    const maxMounts = 100;
 
     async function request(path, options = {}) {
       const response = await fetch(path, {
@@ -63,13 +63,17 @@
       });
       mountList.append(card);
       renumberMounts();
+      return card;
     }
 
     function renumberMounts() {
       [...mountList.children].forEach((card, index) => {
         card.querySelector('.mount-number').textContent = String(index + 1).padStart(2, '0');
       });
-      document.querySelector('#add-mount').disabled = mountList.children.length >= maxMounts;
+      document.querySelector('#mount-count').textContent = `已添加 ${mountList.children.length} / ${maxMounts} 个挂载项`;
+      document.querySelectorAll('.add-mount').forEach((button) => {
+        button.disabled = mountList.children.length >= maxMounts;
+      });
     }
 
     async function loadConfig() {
@@ -100,7 +104,15 @@
       }
     });
 
-    document.querySelector('#add-mount').addEventListener('click', () => addMount());
+    document.querySelectorAll('.add-mount').forEach((button) => {
+      button.addEventListener('click', () => {
+        const card = addMount();
+        if (!card) return;
+        const sourceInput = card.querySelector('[data-field="source"]');
+        sourceInput.focus({ preventScroll: true });
+        sourceInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
 
     document.querySelector('#config-form').addEventListener('submit', async (event) => {
       event.preventDefault();

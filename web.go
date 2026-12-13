@@ -28,7 +28,7 @@ const (
 	sessionCookieName = "check_mount_session"
 	sessionDuration   = 8 * time.Hour
 	maxRequestBody    = 1 << 20
-	maxWebMounts      = 20
+	maxWebMounts      = 100
 )
 
 //go:embed web/index.html web/app.js

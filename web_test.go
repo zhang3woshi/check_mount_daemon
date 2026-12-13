@@ -3,12 +3,14 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -130,6 +132,63 @@ func TestConfigWebAuthenticationConfigAndPasswordRotation(t *testing.T) {
 	}
 	if !bytes.Equal(saved, unchanged) {
 		t.Fatal("invalid config changed the stored file")
+	}
+	for _, count := range []int{100, 101} {
+		t.Run(fmt.Sprintf("save %d mounts", count), func(t *testing.T) {
+			config := Config{IntervalSecond: 45, Mounts: make([]Mount, count)}
+			for i := range config.Mounts {
+				config.Mounts[i] = Mount{
+					Source:    fmt.Sprintf("/vol2/source-%d", i),
+					Target:    fmt.Sprintf("/vol1/target-%d", i),
+					CheckFile: "remote",
+				}
+			}
+			body, err := json.Marshal(config)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before, err := os.ReadFile(configPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			response := doRequest(t, server.Client(), http.MethodPost, server.URL+"/api/config", body, requestHeader)
+			response.Body.Close()
+			after, err := os.ReadFile(configPath)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if count == 101 {
+				if response.StatusCode != http.StatusBadRequest {
+					t.Fatalf("over-limit save status = %d, want %d", response.StatusCode, http.StatusBadRequest)
+				}
+				if !bytes.Equal(before, after) {
+					t.Fatal("over-limit save changed the stored config")
+				}
+				return
+			}
+			if response.StatusCode != http.StatusOK {
+				t.Fatalf("save status = %d, want %d", response.StatusCode, http.StatusOK)
+			}
+			var persisted Config
+			if err := json.Unmarshal(after, &persisted); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(persisted, config) {
+				t.Fatal("saved config lost or changed mount mappings")
+			}
+			response = doRequest(t, server.Client(), http.MethodGet, server.URL+"/api/config", nil, requestHeader)
+			defer response.Body.Close()
+			if response.StatusCode != http.StatusOK {
+				t.Fatalf("reload status = %d, want %d", response.StatusCode, http.StatusOK)
+			}
+			var reloaded Config
+			if err := json.NewDecoder(response.Body).Decode(&reloaded); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(reloaded, config) {
+				t.Fatal("reloading config lost or changed mount mappings")
+			}
+		})
 	}
 	if err := os.WriteFile(configPath, []byte("{invalid"), 0o600); err != nil {
 		t.Fatal(err)

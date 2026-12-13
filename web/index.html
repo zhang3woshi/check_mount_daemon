@@ -78,11 +78,16 @@
     .status.success { color: var(--success); }
     .section-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
     .section-top h3 { margin: 0; font-size: 15px; }
+    .mount-count { margin: 4px 0 0; }
+    .add-mount { flex-shrink: 0; }
+    .add-mount:disabled { cursor: not-allowed; }
     .mount-list { display: grid; gap: 14px; }
+    .mount-add-bottom { display: flex; justify-content: center; margin-top: 14px; }
+    .mount-add-bottom .button { width: 100%; border-style: dashed; }
     .mount-card { padding: 18px; border: 1px solid var(--border); border-radius: 12px; background: #fbfcfe; }
     .mount-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
     .mount-title { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; }
-    .mount-number { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; color: #2855a9; background: #e9f0ff; font-size: 12px; }
+    .mount-number { min-width: 25px; height: 25px; padding: 0 4px; display: grid; place-items: center; border-radius: 8px; color: #2855a9; background: #e9f0ff; font-size: 12px; }
     .remove-button { padding: 5px 8px; border: 0; border-radius: 7px; color: var(--danger); background: transparent; font-size: 12px; }
     .remove-button:hover { background: #fff0f1; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
@@ -141,8 +146,9 @@
       <div class="card-head"><h2 id="config-title">挂载项</h2><p>源目录必须存在，并包含检查文件。目标目录会在挂载时自动创建。</p></div>
       <div class="card-body">
         <form id="config-form">
-          <div class="section-top"><h3>目录对应关系</h3><button id="add-mount" class="button button-secondary" type="button">＋ 添加挂载项</button></div>
+          <div class="section-top"><div><h3>目录对应关系</h3><p id="mount-count" class="help mount-count" role="status" aria-live="polite"></p></div><button class="button button-secondary add-mount" type="button">＋ 添加挂载项</button></div>
           <div id="mount-list" class="mount-list"></div>
+          <div class="mount-add-bottom"><button class="button button-secondary add-mount" type="button">＋ 添加挂载项</button></div>
           <div class="interval-row">
             <div class="field"><label for="interval">检查间隔</label><input id="interval" type="number" min="5" max="86400" step="1" required><span class="help">每 5 到 86400 秒检查一次</span></div>
             <div class="help">发现检查文件缺失时会尝试恢复挂载。请确认源目录和目标目录填写正确。</div>
